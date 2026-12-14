@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PINTU TERAKHIR</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#000;overflow:hidden;font-family:Arial;color:white}
+  #game{width:100vw;height:100vh;display:block}
+  #ui{position:fixed;top:10px;left:10px;z-index:10;background:rgba(0,0,0,0.6);padding:10px;border-radius:10px}
+  #ui h1{font-size:16px;color:#ff0000;letter-spacing:2px}
+  #ui p{font-size:12px;margin-top:4px}
+  #cross{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;z-index:10;opacity:0.7}
+  #start{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;text-align:center;padding:20px}
+  #start h1{font-size:32px;color:#ff0000;letter-spacing:4px}
+  #start p{margin:10px 0;color:#aaa;font-size:14px}
+  #btn{margin-top:20px;background:#ff0000;border:none;color:white;padding:15px 30px;font-size:18px;border-radius:10px}
+  #controls{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;padding:0 15px;z-index:20}
+  .pad{width:70px;height:70px;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.4);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;user-select:none}
+  #jump{width:70px;height:70px;background:rgba(255,0,0,0.5)}
+  #msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.85);padding:20px;border-radius:15px;text-align:center;z-index:50;display:none}
+  #msg h2{color:#ff0000}
+  #doorBtn{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#ff0000;padding:12px 25px;border-radius:20px;z-index:30;display:none;border:none;color:white;font-size:16px}
+</style>
+</head>
+<body>
+<div id="ui"><h1>👻 PINTU TERAKHIR</h1><p>Kamar: <span id="kamar">1</span> / 5 | Kunci: <span id="kunci">0</span>/3</p><p>Senter: ON 🔦 | Geser layar buat liat</p></div>
+<div id="cross">+</div>
+<div id="start">
+  <h1>PINTU TERAKHIR</h1>
+  <p>Lu terjebak di rumah kosong.<br>Cari 3 kunci untuk buka PINTU TERAKHIR.<br>Awas Kuntilanak!</p>
+  <p style="color:#ff6666">Pake HP: Geser untuk muter, tombol ⬆️ buat jalan</p>
+  <button id="btn" onclick="mulai()">▶ MULAI MAIN</button>
+</div>
+<div id="controls">
+  <div style="display:flex;gap:10px">
+    <div class="pad" ontouchstart="jalan='kiri'" ontouchend="jalan=''">◀️</div>
+    <div class="pad" ontouchstart="jalan='maju'" ontouchend="jalan=''">⬆️</div>
+    <div class="pad" ontouchstart="jalan='kanan'" ontouchend="jalan=''">▶️</div>
+  </div>
+  <div class="pad" id="jump" ontouchstart="interaksi()" ontouchend="">🚪</div>
+</div>
+<button id="doorBtn" onclick="interaksi()">BUKA PINTU 🚪</button>
+<div id="msg"><h2 id="msgT">KAMAR 2!</h2><p id="msgP">Lu berhasil!</p><button onclick="tutupMsg()" style="background:#ff0000;color:white;border:none;padding:10px 20px;border-radius:10px;margin-top:10px">LANJUT</button></div>
+<canvas id="game"></canvas>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+let scene,camera,renderer,player,senter,ghost,doors=[],keys=[],kunciDidapat=0,kamarSaatIni=1,jalan='',yaw=0,pitch=0,gameMulai=false;
+let lastTouchX=0,lastTouchY=0;
+function mulai(){document.getElementById('start').style.display='none';gameMulai=true;init();}
+function init(){
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x000000);scene.fog=new THREE.Fog(0x000000,0,18);
+  camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,100);
+  renderer=new THREE.WebGLRenderer({canvas:document.getElementById('game'),antialias:true});
+  renderer.setSize(window.innerWidth,window.innerHeight);renderer.shadowMap.enabled=true;
+  let amb=new THREE.AmbientLight(0x222222,0.8);scene.add(amb);
+  senter=new THREE.SpotLight(0xffffff,1.8,20,0.5,0.5,1);senter.position.set(0,1.6,0);scene.add(senter);scene.add(senter.target);
+  buatKamar(0,0,0x1a1a1a);buatKamar(0,-14,0x2a1a1a);buatKamar(12,-14,0x1a2a1a);buatKamar(12,0,0x1a1a2a);buatKamar(24,0,0x2a2a1a);
+  player={pos:new THREE.Vector3(0,1.6,5),rot:0};camera.position.copy(player.pos);
+  let gMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.9});
+  ghost=new THREE.Group();
+  let kepala=new THREE.Mesh(new THREE.SphereGeometry(0.4,16,16),gMat);kepala.position.y=1.7;ghost.add(kepala);
+  let badan=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.5,1.2,8),new THREE.MeshBasicMaterial({color:0xeeeeee,transparent:true,opacity:0.8}));badan.position.y=0.9;ghost.add(badan);
+  let rambut=new THREE.Mesh(new THREE.BoxGeometry(0.5,1,0.1),new THREE.MeshBasicMaterial({color:0x000000}));rambut.position.set(0,1.7,-0.35);ghost.add(rambut);
+  ghost.position.set(0,0,-10);scene.add(ghost);
+  for(let i=0;i<3;i++){let k=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.2,0.1),new THREE.MeshBasicMaterial({color:0xffd700}));let pos=[[-3,-2],[10,-16],[20,-2]][i];k.position.set(pos[0],1,pos[1]);k.userData={isKey:true};scene.add(k);keys.push(k);}
+  let canvas=document.getElementById('game');
+  canvas.addEventListener('touchmove',e=>{if(e.touches.length==1){let t=e.touches[0];if(lastTouchX) yaw-=(t.clientX-lastTouchX)*0.005;if(lastTouchY) pitch-=(t.clientY-lastTouchY)*0.005;pitch=Math.max(-1,Math.min(1,pitch));lastTouchX=t.clientX;lastTouchY=t.clientY;}});
+  canvas.addEventListener('touchend',()=>{lastTouchX=0;lastTouchY=0});
+  document.addEventListener('keydown',e=>{if(e.key=='w'||e.key=='W') jalan='maju';if(e.key=='a'||e.key=='A') jalan='kiri';if(e.key=='d'||e.key=='D') jalan='kanan';if(e.key=='e'||e.key=='E') interaksi();});
+  document.addEventListener('keyup',()=>jalan='');animate();
+}
+function buatKamar(x,z,warnaLantai){
+  let lantai=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshStandardMaterial({color:warnaLantai}));lantai.rotation.x=-Math.PI/2;lantai.position.set(x,0,z);lantai.receiveShadow=true;scene.add(lantai);
+  let mat=new THREE.MeshStandardMaterial({color:0x4a3a2a});
+  let t1=new THREE.Mesh(new THREE.BoxGeometry(10,3,0.2),mat);t1.position.set(x,1.5,z-5);scene.add(t1);
+  let t2=new THREE.Mesh(new THREE.BoxGeometry(10,3,0.2),mat);t2.position.set(x,1.5,z+5);scene.add(t2);
+  let t3=new THREE.Mesh(new THREE.BoxGeometry(0.2,3,10),mat);t3.position.set(x-5,1.5,z);scene.add(t3);
+  let t4=new THREE.Mesh(new THREE.BoxGeometry(0.2,3,10),mat);t4.position.set(x+5,1.5,z);scene.add(t4);
+  let pintu=new THREE.Mesh(new THREE.BoxGeometry(1.2,2.2,0.1),new THREE.MeshStandardMaterial({color:0x6b3a1a}));pintu.position.set(x,1.1,z-4.9);pintu.userData={isDoor:true,kamar:x};scene.add(pintu);doors.push(pintu);
+  let lemari=new THREE.Mesh(new THREE.BoxGeometry(1,2,0.5),new THREE.MeshStandardMaterial({color:0x3a2a1a}));lemari.position.set(x+3,1,z+3);scene.add(lemari);
+}
+function interaksi(){
+  for(let d of doors){if(player.pos.distanceTo(d.position)<2){kamarSaatIni++;if(kamarSaatIni>5) kamarSaatIni=5;document.getElementById('kamar').innerText=kamarSaatIni;if(kamarSaatIni==2) player.pos.set(0,1.6,-9);if(kamarSaatIni==3) player.pos.set(12,1.6,-9);if(kamarSaatIni==4) player.pos.set(12,1.6,5);if(kamarSaatIni==5) player.pos.set(24,1.6,5);showMsg("KAMAR "+kamarSaatIni+"!","Lu masuk kamar berikutnya... suara makin serem!");ghost.position.set(player.pos.x+2,0,player.pos.z-4);return;}}
+  for(let k of keys){if(k.visible && player.pos.distanceTo(k.position)<1.5){k.visible=false;kunciDidapat++;document.getElementById('kunci').innerText=kunciDidapat;showMsg("DAPET KUNCI! 🔑","Kunci "+kunciDidapat+"/3. Tinggal "+(3-kunciDidapat)+" lagi!");if(kunciDidapat==3) showMsg("PINTU TERAKHIR KEBUKA! 🎉","LU MENANG! Lu berhasil keluar dari rumah hantu!");return;}}
+}
+function showMsg(t,p){document.getElementById('msgT').innerText=t;document.getElementById('msgP').innerText=p;document.getElementById('msg').style.display='block';}
+function tutupMsg(){document.getElementById('msg').style.display='none';}
+function animate(){
+  requestAnimationFrame(animate);if(!gameMulai) return;
+  let speed=0.08;let dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+  if(jalan=='maju') player.pos.addScaledVector(dir,-speed);
+  if(jalan=='kiri') player.pos.x-=Math.cos(yaw)*speed;
+  if(jalan=='kanan') player.pos.x+=Math.cos(yaw)*speed;
+  player.pos.x=Math.max(-30,Math.min(30,player.pos.x));player.pos.z=Math.max(-20,Math.min(10,player.pos.z));
+  camera.position.copy(player.pos);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+  senter.position.copy(player.pos);senter.target.position.set(player.pos.x+Math.sin(yaw)*-5,player.pos.y-0.5,player.pos.z+Math.cos(yaw)*-5);
+  if(ghost){ghost.position.x+=(player.pos.x-ghost.position.x)*0.002;ghost.position.z+=(player.pos.z-ghost.position.z)*0.002;ghost.position.y=Math.sin(Date.now()*0.002)*0.2;ghost.rotation.y+=0.02;if(ghost.position.distanceTo(player.pos)<1.2){showMsg("KUNTILANAK NANGKEP LU! 👻","Lu ketangkep! Coba lagi, lari dari dia!");ghost.position.set(player.pos.x+5,0,player.pos.z-8);}}
+  keys.forEach(k=>{if(k.visible) k.rotation.y+=0.05;});
+  let deket=false;doors.forEach(d=>{if(player.pos.distanceTo(d.position)<2) deket=true;});keys.forEach(k=>{if(k.visible && player.pos.distanceTo(k.position)<1.5) deket=true;});
+  document.getElementById('doorBtn').style.display=deket?'block':'none';
+  renderer.render(scene,camera);
+}
+window.addEventListener('resize',()=>{if(camera){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);}});
+</script>
+</body>
+</html>
