@@ -2,107 +2,127 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>PINTU TERAKHIR</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>PINTU TERAKHIR - 4K ULTRA HD</title>
 <style>
-  *{margin:0;padding:0;box-sizing:border-box}
-  body{background:#000;overflow:hidden;font-family:Arial;color:white}
-  #game{width:100vw;height:100vh;display:block}
-  #ui{position:fixed;top:10px;left:10px;z-index:10;background:rgba(0,0,0,0.6);padding:10px;border-radius:10px}
-  #ui h1{font-size:16px;color:#ff0000;letter-spacing:2px}
-  #ui p{font-size:12px;margin-top:4px}
-  #cross{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:24px;z-index:10;opacity:0.7}
-  #start{position:fixed;inset:0;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;text-align:center;padding:20px}
-  #start h1{font-size:32px;color:#ff0000;letter-spacing:4px}
-  #start p{margin:10px 0;color:#aaa;font-size:14px}
-  #btn{margin-top:20px;background:#ff0000;border:none;color:white;padding:15px 30px;font-size:18px;border-radius:10px}
-  #controls{position:fixed;bottom:20px;left:0;right:0;display:flex;justify-content:space-between;padding:0 15px;z-index:20}
-  .pad{width:70px;height:70px;background:rgba(255,255,255,0.2);border:2px solid rgba(255,255,255,0.4);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;user-select:none}
-  #jump{width:70px;height:70px;background:rgba(255,0,0,0.5)}
-  #msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,0.85);padding:20px;border-radius:15px;text-align:center;z-index:50;display:none}
-  #msg h2{color:#ff0000}
-  #doorBtn{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#ff0000;padding:12px 25px;border-radius:20px;z-index:30;display:none;border:none;color:white;font-size:16px}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;overflow:hidden;font-family:Arial;color:#fff}
+#game{width:100vw;height:100vh;display:block}
+#hud{position:fixed;top:0;left:0;right:0;padding:10px 12px;display:flex;justify-content:space-between;z-index:20;background:linear-gradient(to bottom,rgba(0,0,0,.85),transparent);font-size:13px}
+#hud b{color:#ff2b2b;letter-spacing:2px}
+#cross{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:22px;z-index:10;opacity:.9;text-shadow:0 0 8px #fff}
+#start{position:fixed;inset:0;background:radial-gradient(circle at center,#1a0000,#000);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:100;text-align:center;padding:20px}
+#start h1{font-size:38px;color:#ff0000;letter-spacing:5px;text-shadow:0 0 20px #ff0000}
+#start p{color:#ccc;margin:12px 0;line-height:1.5}
+#btn{background:#ff0000;border:none;color:#fff;padding:16px 35px;font-size:20px;border-radius:12px;box-shadow:0 0 20px #ff0000}
+#ctrl{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;padding:0 14px;z-index:20}
+.pad{width:68px;height:68px;background:rgba(255,255,255,.15);border:2px solid rgba(255,255,255,.5);backdrop-filter:blur(4px);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px}
+#act{width:72px;height:72px;background:rgba(255,0,0,.65);border-color:#fff}
+#bigBtn{position:fixed;bottom:105px;left:50%;transform:translateX(-50%);background:#ff0000;padding:13px 28px;border-radius:25px;z-index:30;display:none;border:none;color:#fff;font-size:17px;box-shadow:0 0 15px #ff0000}
+#msg{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(0,0,0,.92);padding:24px;border-radius:16px;text-align:center;z-index:50;display:none;max-width:85vw;border:1px solid #ff0000}
+#msg h2{color:#ff0000;font-size:22px}
+#vignette{position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(circle at center,transparent 45%,rgba(0,0,0,.9) 100%)}
 </style>
 </head>
 <body>
-<div id="ui"><h1>👻 PINTU TERAKHIR</h1><p>Kamar: <span id="kamar">1</span> / 5 | Kunci: <span id="kunci">0</span>/3</p><p>Senter: ON 🔦 | Geser layar buat liat</p></div>
+<div id="vignette"></div>
+<div id="hud"><div><b>👻 PINTU TERAKHIR</b><br><span style="font-size:11px;opacity:.8">4K ULTRA HD • 60 FPS</span></div><div style="text-align:right">KAMAR <span id="kamar">1</span>/5<br>🔑 <span id="kunci">0</span>/3</div></div>
 <div id="cross">+</div>
-<div id="start">
-  <h1>PINTU TERAKHIR</h1>
-  <p>Lu terjebak di rumah kosong.<br>Cari 3 kunci untuk buka PINTU TERAKHIR.<br>Awas Kuntilanak!</p>
-  <p style="color:#ff6666">Pake HP: Geser untuk muter, tombol ⬆️ buat jalan</p>
-  <button id="btn" onclick="mulai()">▶ MULAI MAIN</button>
-</div>
-<div id="controls">
-  <div style="display:flex;gap:10px">
-    <div class="pad" ontouchstart="jalan='kiri'" ontouchend="jalan=''">◀️</div>
-    <div class="pad" ontouchstart="jalan='maju'" ontouchend="jalan=''">⬆️</div>
-    <div class="pad" ontouchstart="jalan='kanan'" ontouchend="jalan=''">▶️</div>
-  </div>
-  <div class="pad" id="jump" ontouchstart="interaksi()" ontouchend="">🚪</div>
-</div>
-<button id="doorBtn" onclick="interaksi()">BUKA PINTU 🚪</button>
-<div id="msg"><h2 id="msgT">KAMAR 2!</h2><p id="msgP">Lu berhasil!</p><button onclick="tutupMsg()" style="background:#ff0000;color:white;border:none;padding:10px 20px;border-radius:10px;margin-top:10px">LANJUT</button></div>
+<div id="start"><h1>PINTU TERAKHIR</h1><p><b>VERSI 4K ULTRA HD</b><br>Lu terjebak di rumah tua.<br>Cari 3 kunci emas.<br>Jangan liat ke belakang terlalu lama.</p><p style="color:#ff8888;font-size:13px">Geser layar = Lihat • Tombol ⬆️ = Jalan<br>Deket pintu / kunci = Pencet 🚪</p><button id="btn" onclick="mulai()">▶ MAIN SEKARANG - 4K</button></div>
+<div id="ctrl"><div style="display:flex;gap:10px"><div class="pad" ontouchstart="jalan='kiri'" ontouchend="jalan=''">◀</div><div class="pad" ontouchstart="jalan='maju'" ontouchend="jalan=''">▲</div><div class="pad" ontouchstart="jalan='kanan'" ontouchend="jalan=''">▶</div></div><div class="pad" id="act" ontouchstart="interaksi()">🚪</div></div>
+<button id="bigBtn" onclick="interaksi()">BUKA / AMBIL 🚪</button>
+<div id="msg"><h2 id="msgT">KAMAR 2!</h2><p id="msgP" style="margin:10px 0"></p><button onclick="tutupMsg()" style="background:#ff0000;color:#fff;border:none;padding:12px 25px;border-radius:10px">LANJUT ➜</button></div>
 <canvas id="game"></canvas>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-let scene,camera,renderer,player,senter,ghost,doors=[],keys=[],kunciDidapat=0,kamarSaatIni=1,jalan='',yaw=0,pitch=0,gameMulai=false;
-let lastTouchX=0,lastTouchY=0;
+let scene,camera,renderer,player,senter,ghost,pocong,doors=[],keys=[],kunciDidapat=0,kamarSaatIni=1,jalan='',yaw=0,pitch=0,gameMulai=false,lastX=0,lastY=0,shake=0;
 function mulai(){document.getElementById('start').style.display='none';gameMulai=true;init();}
+function kayuTexture(base,line){
+  let c=document.createElement('canvas');c.width=c.height=1024;let g=c.getContext('2d');
+  g.fillStyle=base;g.fillRect(0,0,1024,1024);
+  for(let i=0;i<120;i++){g.strokeStyle=line;g.globalAlpha=0.12+Math.random()*0.25;g.lineWidth=2+Math.random()*5;g.beginPath();let y=i*9+Math.random()*5;g.moveTo(0,y);g.bezierCurveTo(300,y+12,600,y-12,1024,y+6);g.stroke();}
+  g.globalAlpha=1;for(let i=0;i<600;i++){g.fillStyle='rgba(0,0,0,'+(Math.random()*0.15)+')';g.fillRect(Math.random()*1024,Math.random()*1024,4,4);}
+  for(let i=0;i<300;i++){g.fillStyle='rgba(255,255,255,'+(Math.random()*0.06)+')';g.fillRect(Math.random()*1024,Math.random()*1024,3,3);}
+  let t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);t.anisotropy=16;return t;
+}
+function keramikTexture(){
+  let c=document.createElement('canvas');c.width=c.height=1024;let g=c.getContext('2d');
+  g.fillStyle='#2a2a2a';g.fillRect(0,0,1024,1024);
+  for(let y=0;y<4;y++)for(let x=0;x<4;x++){g.fillStyle=(x+y)%2?'#3a3a3a':'#222';g.fillRect(x*256+2,y*256+2,252,252);g.fillStyle='rgba(255,255,255,0.08)';g.fillRect(x*256+2,y*256+2,252,10);g.fillStyle='rgba(0,0,0,0.2)';for(let i=0;i<20;i++)g.fillRect(x*256+Math.random()*256,y*256+Math.random()*256,3,3);}
+  let t=new THREE.CanvasTexture(c);t.anisotropy=16;return t;
+}
 function init(){
-  scene=new THREE.Scene();scene.background=new THREE.Color(0x000000);scene.fog=new THREE.Fog(0x000000,0,18);
-  camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,100);
-  renderer=new THREE.WebGLRenderer({canvas:document.getElementById('game'),antialias:true});
-  renderer.setSize(window.innerWidth,window.innerHeight);renderer.shadowMap.enabled=true;
-  let amb=new THREE.AmbientLight(0x222222,0.8);scene.add(amb);
-  senter=new THREE.SpotLight(0xffffff,1.8,20,0.5,0.5,1);senter.position.set(0,1.6,0);scene.add(senter);scene.add(senter.target);
-  buatKamar(0,0,0x1a1a1a);buatKamar(0,-14,0x2a1a1a);buatKamar(12,-14,0x1a2a1a);buatKamar(12,0,0x1a1a2a);buatKamar(24,0,0x2a2a1a);
-  player={pos:new THREE.Vector3(0,1.6,5),rot:0};camera.position.copy(player.pos);
-  let gMat=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.9});
+  scene=new THREE.Scene();scene.background=new THREE.Color(0x050505);scene.fog=new THREE.Fog(0x000000,0,16);
+  camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,0.1,100);
+  renderer=new THREE.WebGLRenderer({canvas:document.getElementById('game'),antialias:true,powerPreference:'high-performance'});
+  renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(3.5);
+  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.outputEncoding=THREE.sRGBEncoding;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.1;
+  scene.add(new THREE.AmbientLight(0x333333,0.6));
+  let lamp=new THREE.PointLight(0xffaa33,0.9,12,2);lamp.position.set(0,2.7,0);lamp.castShadow=true;lamp.shadow.mapSize.width=2048;lamp.shadow.mapSize.height=2048;scene.add(lamp);
+  senter=new THREE.SpotLight(0xffffff,2.2,22,0.45,0.4,1);senter.castShadow=true;senter.shadow.mapSize.width=2048;senter.shadow.mapSize.height=2048;senter.position.set(0,1.6,0);scene.add(senter);scene.add(senter.target);
+  buatKamar(0,0,0);buatKamar(0,-14,1);buatKamar(12,-14,2);buatKamar(12,0,3);buatKamar(24,0,4);
+  player={pos:new THREE.Vector3(0,1.6,4.5)};camera.position.copy(player.pos);
   ghost=new THREE.Group();
-  let kepala=new THREE.Mesh(new THREE.SphereGeometry(0.4,16,16),gMat);kepala.position.y=1.7;ghost.add(kepala);
-  let badan=new THREE.Mesh(new THREE.CylinderGeometry(0.3,0.5,1.2,8),new THREE.MeshBasicMaterial({color:0xeeeeee,transparent:true,opacity:0.8}));badan.position.y=0.9;ghost.add(badan);
-  let rambut=new THREE.Mesh(new THREE.BoxGeometry(0.5,1,0.1),new THREE.MeshBasicMaterial({color:0x000000}));rambut.position.set(0,1.7,-0.35);ghost.add(rambut);
-  ghost.position.set(0,0,-10);scene.add(ghost);
-  for(let i=0;i<3;i++){let k=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.2,0.1),new THREE.MeshBasicMaterial({color:0xffd700}));let pos=[[-3,-2],[10,-16],[20,-2]][i];k.position.set(pos[0],1,pos[1]);k.userData={isKey:true};scene.add(k);keys.push(k);}
-  let canvas=document.getElementById('game');
-  canvas.addEventListener('touchmove',e=>{if(e.touches.length==1){let t=e.touches[0];if(lastTouchX) yaw-=(t.clientX-lastTouchX)*0.005;if(lastTouchY) pitch-=(t.clientY-lastTouchY)*0.005;pitch=Math.max(-1,Math.min(1,pitch));lastTouchX=t.clientX;lastTouchY=t.clientY;}});
-  canvas.addEventListener('touchend',()=>{lastTouchX=0;lastTouchY=0});
-  document.addEventListener('keydown',e=>{if(e.key=='w'||e.key=='W') jalan='maju';if(e.key=='a'||e.key=='A') jalan='kiri';if(e.key=='d'||e.key=='D') jalan='kanan';if(e.key=='e'||e.key=='E') interaksi();});
+  let kulit=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.3});
+  let kep=new THREE.Mesh(new THREE.SphereGeometry(0.32,64,64),kulit);kep.position.y=1.75;ghost.add(kep);
+  let mata1=new THREE.Mesh(new THREE.SphereGeometry(0.04,16,16),new THREE.MeshBasicMaterial({color:0x000000}));mata1.position.set(-0.1,1.8,0.28);ghost.add(mata1);
+  let mata2=mata1.clone();mata2.position.x=0.1;ghost.add(mata2);
+  let badan=new THREE.Mesh(new THREE.CylinderGeometry(0.28,0.55,1.4,32),new THREE.MeshStandardMaterial({color:0xf0f0f0,transparent:true,opacity:0.95}));badan.position.y=0.9;ghost.add(badan);
+  let rambut=new THREE.Mesh(new THREE.BoxGeometry(0.6,1.5,0.12),new THREE.MeshStandardMaterial({color:0x000000}));rambut.position.set(0,1.7,-0.28);ghost.add(rambut);
+  ghost.position.set(2,0,-8);scene.add(ghost);
+  pocong=new THREE.Group();
+  let pBody=new THREE.Mesh(new THREE.CapsuleGeometry(0.35,1.1,8,32),new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.9}));pBody.position.y=1.1;pocong.add(pBody);
+  let pHead=new THREE.Mesh(new THREE.SphereGeometry(0.28,32,32),new THREE.MeshStandardMaterial({color:0x111111}));pHead.position.y=1.85;pocong.add(pHead);
+  let tali=new THREE.Mesh(new THREE.TorusGeometry(0.36,0.03,8,32),new THREE.MeshStandardMaterial({color:0x8b4513}));tali.rotation.x=Math.PI/2;tali.position.y=1.2;pocong.add(tali);
+  pocong.position.set(12,0,-18);scene.add(pocong);
+  for(let i=0;i<3;i++){let k=new THREE.Group();let box=new THREE.Mesh(new THREE.BoxGeometry(0.22,0.32,0.06),new THREE.MeshStandardMaterial({color:0xffd700,metalness:0.9,roughness:0.15,emissive:0x332200}));k.add(box);let ring=new THREE.Mesh(new THREE.TorusGeometry(0.08,0.02,8,32),box.material);ring.position.y=0.22;k.add(ring);let pos=[[-3,-2],[10,-16],[20,-2]][i];k.position.set(pos[0],1.1,pos[1]);scene.add(k);keys.push(k);}
+  let cv=document.getElementById('game');
+  cv.addEventListener('touchmove',e=>{if(e.touches.length==1){let t=e.touches[0];if(lastX) yaw-=(t.clientX-lastX)*0.0045;if(lastY) pitch-=(t.clientY-lastY)*0.0045;pitch=Math.max(-1.1,Math.min(1.1,pitch));lastX=t.clientX;lastY=t.clientY;}});
+  cv.addEventListener('touchend',()=>{lastX=0;lastY=0});
+  document.addEventListener('keydown',e=>{if(e.key=='w')jalan='maju';if(e.key=='a')jalan='kiri';if(e.key=='d')jalan='kanan';if(e.key=='e')interaksi();});
   document.addEventListener('keyup',()=>jalan='');animate();
 }
-function buatKamar(x,z,warnaLantai){
-  let lantai=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshStandardMaterial({color:warnaLantai}));lantai.rotation.x=-Math.PI/2;lantai.position.set(x,0,z);lantai.receiveShadow=true;scene.add(lantai);
-  let mat=new THREE.MeshStandardMaterial({color:0x4a3a2a});
-  let t1=new THREE.Mesh(new THREE.BoxGeometry(10,3,0.2),mat);t1.position.set(x,1.5,z-5);scene.add(t1);
-  let t2=new THREE.Mesh(new THREE.BoxGeometry(10,3,0.2),mat);t2.position.set(x,1.5,z+5);scene.add(t2);
-  let t3=new THREE.Mesh(new THREE.BoxGeometry(0.2,3,10),mat);t3.position.set(x-5,1.5,z);scene.add(t3);
-  let t4=new THREE.Mesh(new THREE.BoxGeometry(0.2,3,10),mat);t4.position.set(x+5,1.5,z);scene.add(t4);
-  let pintu=new THREE.Mesh(new THREE.BoxGeometry(1.2,2.2,0.1),new THREE.MeshStandardMaterial({color:0x6b3a1a}));pintu.position.set(x,1.1,z-4.9);pintu.userData={isDoor:true,kamar:x};scene.add(pintu);doors.push(pintu);
-  let lemari=new THREE.Mesh(new THREE.BoxGeometry(1,2,0.5),new THREE.MeshStandardMaterial({color:0x3a2a1a}));lemari.position.set(x+3,1,z+3);scene.add(lemari);
+function buatKamar(x,z,v){
+  let lantai=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshStandardMaterial({map:keramikTexture(),roughness:0.6}));lantai.rotation.x=-Math.PI/2;lantai.position.set(x,0,z);lantai.receiveShadow=true;scene.add(lantai);
+  let wallTex=kayuTexture(v%2?'#5a3a22':'#4a2f1a','#2a1a0a');
+  let mat=new THREE.MeshStandardMaterial({map:wallTex,roughness:0.8});
+  [[0,-5,10,0.2],[0,5,10,0.2]].forEach(a=>{let w=new THREE.Mesh(new THREE.BoxGeometry(a[2],3.2,a[3]),mat);w.position.set(x+a[0],1.6,z+a[1]);w.castShadow=true;w.receiveShadow=true;scene.add(w);});
+  [[-5,0],[5,0]].forEach(a=>{let w=new THREE.Mesh(new THREE.BoxGeometry(0.2,3.2,10),mat);w.position.set(x+a[0],1.6,z+a[1]);w.castShadow=true;w.receiveShadow=true;scene.add(w);});
+  let plaf=new THREE.Mesh(new THREE.PlaneGeometry(10,10),new THREE.MeshStandardMaterial({color:0x111111}));plaf.rotation.x=Math.PI/2;plaf.position.set(x,3.2,z);scene.add(plaf);
+  let pintu=new THREE.Mesh(new THREE.BoxGeometry(1.3,2.4,0.12),new THREE.MeshStandardMaterial({map:kayuTexture('#6b3a1a','#2a1505'),roughness:0.5}));pintu.position.set(x,1.2,z-4.9);pintu.castShadow=true;scene.add(pintu);doors.push(pintu);
+  let gagang=new THREE.Mesh(new THREE.SphereGeometry(0.06,24,24),new THREE.MeshStandardMaterial({color:0xffd700,metalness:1,roughness:0.2}));gagang.position.set(x+0.45,1.1,z-4.8);scene.add(gagang);
+  let kasur=new THREE.Mesh(new THREE.BoxGeometry(2,0.35,1.2),new THREE.MeshStandardMaterial({color:0x8b0000,roughness:0.9}));kasur.position.set(x-2.5,0.35,z+2.5);kasur.castShadow=true;scene.add(kasur);
+  let bantal=new THREE.Mesh(new THREE.BoxGeometry(0.7,0.18,0.5),new THREE.MeshStandardMaterial({color:0xffffff}));bantal.position.set(x-3.2,0.6,z+2.5);scene.add(bantal);
+  let lemari=new THREE.Mesh(new THREE.BoxGeometry(1.1,2.1,0.6),new THREE.MeshStandardMaterial({map:kayuTexture('#3a2412','#111'),roughness:0.7}));lemari.position.set(x+3.2,1.05,z+3);lemari.castShadow=true;scene.add(lemari);
+  let meja=new THREE.Mesh(new THREE.BoxGeometry(0.9,0.8,0.9),new THREE.MeshStandardMaterial({color:0x2a1a0a}));meja.position.set(x+3,0.4,z-2);scene.add(meja);
+  let frame=new THREE.Mesh(new THREE.BoxGeometry(0.8,1,0.05),new THREE.MeshStandardMaterial({color:0xffd700,metalness:0.8}));frame.position.set(x-1.5,1.9,z-4.9);scene.add(frame);
+  let foto=new THREE.Mesh(new THREE.PlaneGeometry(0.65,0.85),new THREE.MeshStandardMaterial({color:0x000000}));foto.position.set(x-1.5,1.9,z-4.85);scene.add(foto);
+  let jen=new THREE.Mesh(new THREE.BoxGeometry(1.2,1,0.05),new THREE.MeshStandardMaterial({color:0x0a1a2a,emissive:0x0a2a4a,emissiveIntensity:0.4}));jen.position.set(x+2,1.9,z-4.9);scene.add(jen);
 }
 function interaksi(){
-  for(let d of doors){if(player.pos.distanceTo(d.position)<2){kamarSaatIni++;if(kamarSaatIni>5) kamarSaatIni=5;document.getElementById('kamar').innerText=kamarSaatIni;if(kamarSaatIni==2) player.pos.set(0,1.6,-9);if(kamarSaatIni==3) player.pos.set(12,1.6,-9);if(kamarSaatIni==4) player.pos.set(12,1.6,5);if(kamarSaatIni==5) player.pos.set(24,1.6,5);showMsg("KAMAR "+kamarSaatIni+"!","Lu masuk kamar berikutnya... suara makin serem!");ghost.position.set(player.pos.x+2,0,player.pos.z-4);return;}}
-  for(let k of keys){if(k.visible && player.pos.distanceTo(k.position)<1.5){k.visible=false;kunciDidapat++;document.getElementById('kunci').innerText=kunciDidapat;showMsg("DAPET KUNCI! 🔑","Kunci "+kunciDidapat+"/3. Tinggal "+(3-kunciDidapat)+" lagi!");if(kunciDidapat==3) showMsg("PINTU TERAKHIR KEBUKA! 🎉","LU MENANG! Lu berhasil keluar dari rumah hantu!");return;}}
+  for(let d of doors){if(player.pos.distanceTo(d.position)<2.2){kamarSaatIni++;if(kamarSaatIni>5)kamarSaatIni=5;document.getElementById('kamar').innerText=kamarSaatIni;if(kamarSaatIni==2)player.pos.set(0,1.6,-9);if(kamarSaatIni==3)player.pos.set(12,1.6,-9);if(kamarSaatIni==4)player.pos.set(12,1.6,5);if(kamarSaatIni==5)player.pos.set(24,1.6,5);shake=0.15;showMsg("KAMAR "+kamarSaatIni+" - 4K","Suara langkah makin deket...");ghost.position.set(player.pos.x+2,0,player.pos.z-5);return;}}
+  for(let k of keys){if(k.visible && player.pos.distanceTo(k.position)<1.6){k.visible=false;kunciDidapat++;document.getElementById('kunci').innerText=kunciDidapat;if(kunciDidapat==3)showMsg("PINTU TERAKHIR KEBUKA! 🎉","LU MENANG! Lu keluar dari rumah hantu 4K!");else showMsg("DAPET KUNCI EMAS! 🔑","Kunci "+kunciDidapat+"/3 - Tinggal "+(3-kunciDidapat)+" lagi!");return;}}
 }
 function showMsg(t,p){document.getElementById('msgT').innerText=t;document.getElementById('msgP').innerText=p;document.getElementById('msg').style.display='block';}
 function tutupMsg(){document.getElementById('msg').style.display='none';}
 function animate(){
-  requestAnimationFrame(animate);if(!gameMulai) return;
-  let speed=0.08;let dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
-  if(jalan=='maju') player.pos.addScaledVector(dir,-speed);
-  if(jalan=='kiri') player.pos.x-=Math.cos(yaw)*speed;
-  if(jalan=='kanan') player.pos.x+=Math.cos(yaw)*speed;
+  requestAnimationFrame(animate);if(!gameMulai)return;
+  let speed=0.09;let dir=new THREE.Vector3(Math.sin(yaw),0,Math.cos(yaw));
+  if(jalan=='maju')player.pos.addScaledVector(dir,-speed);
+  if(jalan=='kiri')player.pos.x-=Math.cos(yaw)*speed;
+  if(jalan=='kanan')player.pos.x+=Math.cos(yaw)*speed;
   player.pos.x=Math.max(-30,Math.min(30,player.pos.x));player.pos.z=Math.max(-20,Math.min(10,player.pos.z));
-  camera.position.copy(player.pos);camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
-  senter.position.copy(player.pos);senter.target.position.set(player.pos.x+Math.sin(yaw)*-5,player.pos.y-0.5,player.pos.z+Math.cos(yaw)*-5);
-  if(ghost){ghost.position.x+=(player.pos.x-ghost.position.x)*0.002;ghost.position.z+=(player.pos.z-ghost.position.z)*0.002;ghost.position.y=Math.sin(Date.now()*0.002)*0.2;ghost.rotation.y+=0.02;if(ghost.position.distanceTo(player.pos)<1.2){showMsg("KUNTILANAK NANGKEP LU! 👻","Lu ketangkep! Coba lagi, lari dari dia!");ghost.position.set(player.pos.x+5,0,player.pos.z-8);}}
-  keys.forEach(k=>{if(k.visible) k.rotation.y+=0.05;});
-  let deket=false;doors.forEach(d=>{if(player.pos.distanceTo(d.position)<2) deket=true;});keys.forEach(k=>{if(k.visible && player.pos.distanceTo(k.position)<1.5) deket=true;});
-  document.getElementById('doorBtn').style.display=deket?'block':'none';
+  if(shake>0){camera.position.set(player.pos.x+(Math.random()-0.5)*shake,player.pos.y+(Math.random()-0.5)*shake,player.pos.z);shake-=0.01;}else camera.position.copy(player.pos);
+  camera.rotation.order='YXZ';camera.rotation.y=yaw;camera.rotation.x=pitch;
+  senter.position.copy(player.pos);senter.target.position.set(player.pos.x+Math.sin(yaw)*-6,player.pos.y-0.6,player.pos.z+Math.cos(yaw)*-6);
+  if(ghost){ghost.position.x+=(player.pos.x-ghost.position.x)*0.003;ghost.position.z+=(player.pos.z-ghost.position.z)*0.003;ghost.position.y=Math.sin(Date.now()*0.002)*0.25;ghost.rotation.y+=0.02;if(ghost.position.distanceTo(player.pos)<1.3){showMsg("KUNTILANAK NANGKEP LU! 👻","Jangan diem aja! Lari!");ghost.position.set(player.pos.x+6,0,player.pos.z-9);}}
+  if(pocong){pocong.position.x+=(player.pos.x-pocong.position.x)*0.0015;pocong.position.z+=(player.pos.z-pocong.position.z)*0.0015;pocong.position.y=Math.abs(Math.sin(Date.now()*0.004))*0.3;pocong.rotation.y+=0.01;if(pocong.position.distanceTo(player.pos)<1.4){showMsg("POCONG NANGKEP LU! ⚰️","Pocongnya loncat-loncat ngejar lu!");pocong.position.set(player.pos.x-6,0,player.pos.z+8);}}
+  keys.forEach(k=>{if(k.visible){k.rotation.y+=0.04;k.position.y=1.1+Math.sin(Date.now()*0.003)*0.1;}});
+  let deket=false;doors.forEach(d=>{if(player.pos.distanceTo(d.position)<2.2)deket=true;});keys.forEach(k=>{if(k.visible && player.pos.distanceTo(k.position)<1.6)deket=true;});
+  document.getElementById('bigBtn').style.display=deket?'block':'none';
   renderer.render(scene,camera);
 }
-window.addEventListener('resize',()=>{if(camera){camera.aspect=window.innerWidth/window.innerHeight;camera.updateProjectionMatrix();renderer.setSize(window.innerWidth,window.innerHeight);}});
+addEventListener('resize',()=>{if(camera){camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);}});
 </script>
 </body>
 </html>
